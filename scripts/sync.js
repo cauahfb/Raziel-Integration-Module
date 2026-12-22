@@ -370,7 +370,8 @@ function newItemData(built) {
   return data;
 }
 
-async function syncActivities(item, built) {
+// Devolve a atualização do item; a gravação é feita em lote para todas as Features.
+async function prepareItemUpdate(item, built) {
   const current = item.toObject().system.activities ?? {};
   // Atividades que saíram do Raziel, ou que mudaram de tipo, são apagadas antes; as criadas à mão ficam.
   for (const [id, activity] of Object.entries(current)) {
@@ -390,7 +391,15 @@ async function syncActivities(item, built) {
     update["system.uses"] = { max: "", spent: 0, recovery: [] };
     update[`flags.${FLAG_SCOPE}.sharedUses`] = false;
   }
-  if (Object.keys(update).length) await item.update(update);
+  return foundry.utils.mergeObject({ _id: item.id, ...foundry.utils.deepClone(built.item) }, foundry.utils.expandObject(update));
+}
+
+// Compara já no formato gravado, em que o Foundry completa os campos padrão.
+function effectChanged(effect, data) {
+  const before = effect.toObject();
+  const after = new effect.constructor({ ...before, ...data, flags: foundry.utils.mergeObject(before.flags, data.flags, { inplace: false }) }, { parent: effect.parent }).toObject();
+  return ["name", "img", "transfer", "system", "flags", "statuses", "duration"]
+    .some(key => !foundry.utils.objectsEqual({ value: before[key] }, { value: after[key] }));
 }
 
 async function syncEffects(item, built) {
@@ -402,7 +411,7 @@ async function syncEffects(item, built) {
     if (!item.effects.has(effect._id)) { create.push(effect); continue; }
     // O mestre pode ter desligado o efeito à mão; a sincronização respeita isso.
     const { disabled, ...data } = effect;
-    update.push(data);
+    if (effectChanged(item.effects.get(effect._id), data)) update.push(data);
   }
   if (update.length) await item.updateEmbeddedDocuments("ActiveEffect", update);
   if (create.length) await item.createEmbeddedDocuments("ActiveEffect", create, { keepId: true });
@@ -416,14 +425,13 @@ export async function reconcileActor(actor, payload) {
   const report = { created: 0, updated: 0, deleted: 0, effectsApplied: 0, activitiesCreated: 0, descriptive: 0, unsupportedEffects: 0, features: [] };
 
   // Primeiro cria/atualiza; a remoção fica para o fim, para não perder nada numa sincronização parcial.
-  const creation = [];
+  const creation = [], updates = [];
   for (const talent of payload.talents) {
     const built = buildTalent(talent, actor);
     const item = byTalent.get(String(talent.id));
     if (item) {
-      await item.update(built.item);
       await syncEffects(item, built);
-      await syncActivities(item, built);
+      updates.push(await prepareItemUpdate(item, built));
       report.updated++;
     } else creation.push(newItemData(built));
     const feature = {
@@ -438,6 +446,7 @@ export async function reconcileActor(actor, payload) {
     report.unsupportedEffects += feature.unsupportedEffects;
     report.features.push(feature);
   }
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
   // As Features novas entram completas e de uma vez só: a ficha não passa por estados pela metade.
   if (creation.length) report.created = (await actor.createEmbeddedDocuments("Item", creation)).length;
 
