@@ -1,6 +1,10 @@
-# Raziel Integration — 0.4.0
+# Raziel Integration — 0.5.0
 
 Módulo para Foundry VTT 14 + sistema D&D 5e 5.3.3. Recebe os talentos adquiridos no Raziel e cria as Features com efeitos e atividades nativas.
+
+## Novidades da versão 0.5.0
+
+- Os talentos vindos do Raziel ficam na seção "Características de Raziel", na aba Características da ficha.
 
 ## Novidades da versão 0.4.0
 
@@ -25,7 +29,7 @@ Módulo para Foundry VTT 14 + sistema D&D 5e 5.3.3. Recebe os talentos adquirido
 
 1. Feche o Foundry.
 2. Substitua a pasta antiga `Data/modules/raziel-integration` pela pasta `raziel-integration` desta versão.
-3. Reinicie o Foundry e confirme a versão 0.4.0 em Gerenciar Módulos.
+3. Reinicie o Foundry e confirme a versão 0.5.0 em Gerenciar Módulos.
 4. Como GM, abra Configurações > Raziel Integration > Abrir painel.
 5. Importe o JSON atualizado e sincronize primeiro em uma cópia do Actor.
 

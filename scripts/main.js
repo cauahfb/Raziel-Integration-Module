@@ -1,4 +1,5 @@
 import { MODULE_ID, escapeHtml, previewActor, reconcileActor, validatePayload } from "./sync.js";
+import { registerFeatureSection } from "./sheet.js";
 
 class RazielIntegrationApp extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -297,6 +298,7 @@ function startBridgePolling() {
 }
 
 Hooks.once("init", () => {
+  registerFeatureSection();
   console.log(`${MODULE_ID} | Inicializando Raziel Integration`);
   game.settings.register(MODULE_ID, "bridgeUrl", { name: "URL do Supabase", scope: "world", config: false, type: String, default: "" });
   game.settings.register(MODULE_ID, "anonKey", { name: "Chave pública Supabase", scope: "world", config: false, type: String, default: "" });
