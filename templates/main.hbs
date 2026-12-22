@@ -5,7 +5,7 @@
       <h2>Raziel Integration</h2>
       <p>Sincronização manual de talentos adquiridos</p>
     </div>
-    <span class="raziel-version">MVP 0.3.0</span>
+    <span class="raziel-version">v{{version}}</span>
   </header>
 
   <section class="raziel-panel-section">
@@ -61,11 +61,11 @@
         <div><strong>{{report.activitiesCreated}}</strong><span>Atividades</span></div>
       </div>
       {{#if report.unsupportedEffects}}
-        <p class="raziel-warning">{{report.unsupportedEffects}} efeito(s) ainda não possuem mapeamento automático neste MVP. As Features foram preservadas.</p>
+        <p class="raziel-warning">{{report.unsupportedEffects}} benefício(s) sem tradução automática. O texto foi mantido na Feature.</p>
       {{/if}}
       <ul class="raziel-feature-results">
         {{#each report.features}}
-          <li><span>{{name}} · nível {{level}}</span><small>{{effectsApplied}} efeito(s) · {{activitiesCreated}} atividade(s){{#if unsupportedEffects}} · {{unsupportedEffects}} sem mapeamento{{/if}}</small></li>
+          <li><span>{{name}} · nível {{level}}</span><small>{{effectsApplied}} efeito(s) · {{activitiesCreated}} atividade(s){{#if descriptive}} · {{descriptive}} só em texto{{/if}}{{#if unsupportedEffects}} · {{unsupportedEffects}} sem tradução{{/if}}</small></li>
         {{/each}}
       </ul>
     </section>

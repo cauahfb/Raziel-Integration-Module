@@ -1,13 +1,16 @@
-# Raziel Integration — MVP 0.3.1
+# Raziel Integration — 0.4.0
 
-Módulo experimental para Foundry VTT 14.359 + sistema D&D 5e 5.3.3.
+Módulo para Foundry VTT 14 + sistema D&D 5e 5.3.3. Recebe os talentos adquiridos no Raziel e cria as Features com efeitos e atividades nativas.
 
-## Novidades da versão 0.3.1
+## Novidades da versão 0.4.0
 
-- Mapeia bônus de CA, PV máximos, iniciativa, CD de magia, testes de resistência, testes de atributo, perícias e Percepção passiva.
-- Mapeia bônus genérico de jogadas de ataque e dano para ataques corpo a corpo, à distância, com arma e com magia.
-- Mapeia deslocamento por tipo (caminhar, escavar, escalar, voo e natação). Os valores e unidades recebidos do Raziel são preservados, sem conversão automática. Velocidades concedidas usam `UPGRADE`, preservando uma velocidade já superior.
-- Mantém efeitos não reconhecidos no texto da Feature e os contabiliza como não suportados no relatório.
+- A tradução dos talentos fica em `scripts/sync.js`; `scripts/main.js` cuida do painel e da comunicação.
+- Corrigido: Passo Veloz e outros bônus de caminhada agora somam ao deslocamento (antes só valiam se fossem maiores que ele). Voo, escalada, natação e escavação concedidos mantêm o maior valor.
+- Corrigido: Iniciativa, Percepção, testes de atributo, de perícia e de resistência usavam campos que não existem no D&D 5e 5.3.3.
+- Novos benefícios: ataque e dano só físico ou só mágico, atributos específicos, resistências, imunidades, sentidos, telepatia, concentração, testes contra a morte e fórmulas (`min(@details.level, 30)`).
+- Atividades: CD de talentos (8 + proficiência + Força ou Destreza), ataque à distância, dano com tipo à escolha, PV temporários, rolagem livre, usos por proficiência ou divididos entre atividades e condições aplicadas pelo cartão do chat.
+- Sincronizar de novo preserva usos gastos, atividades criadas à mão e efeitos que o mestre desligou.
+- Fórmulas inválidas não interrompem a sincronização: a atividade fica de fora e o relatório diz qual foi.
 
 ## Escopo
 
@@ -22,7 +25,7 @@ Módulo experimental para Foundry VTT 14.359 + sistema D&D 5e 5.3.3.
 
 1. Feche o Foundry.
 2. Substitua a pasta antiga `Data/modules/raziel-integration` pela pasta `raziel-integration` desta versão.
-3. Reinicie o Foundry e confirme a versão 0.3.1 em Gerenciar Módulos.
+3. Reinicie o Foundry e confirme a versão 0.4.0 em Gerenciar Módulos.
 4. Como GM, abra Configurações > Raziel Integration > Abrir painel.
 5. Importe o JSON atualizado e sincronize primeiro em uma cópia do Actor.
 
@@ -31,17 +34,10 @@ Módulo experimental para Foundry VTT 14.359 + sistema D&D 5e 5.3.3.
 - Apenas GM pode abrir e executar a sincronização.
 - O JSON deve conter `completeSnapshot: true`.
 - Features manuais e Features de outros módulos são preservadas.
-- O módulo usa Active Effects nativos do D&D 5e; nem todo efeito do Raziel possui correspondência direta. Efeitos condicionais, resistências, vantagens/desvantagens específicas, substituições complexas de atributo e habilidades especiais ainda precisam de adaptadores próprios.
-- Ativação, ação bônus, reação, alcance, duração e frequência continuam registrados na Feature/flags, mas não controlam automaticamente o uso em combate.
+- Vantagens situacionais e regras narrativas não têm equivalente automático no D&D 5e: ficam no texto da Feature e aparecem como "só em texto" no relatório.
+- O alcance longo de ataques à distância é escrito no cartão, porque as atividades só guardam um alcance.
 - A sincronização direta é feita por solicitação remota confirmada pelo GM; a importação JSON manual permanece como contingência temporária.
 - Testar primeiro em uma cópia do Actor/mundo.
-
-## Teste recomendado com Novrik
-
-Com o JSON enviado, a expectativa é: `vida` aplica +12 PV máximos; `jogada` aplica +123 às quatro categorias de jogada de ataque; `12334567` concede voo de 3 m, preservando a unidade recebida e elevando a velocidade de voo quando aplicável; `CABEEÇA` aplica +2 CA. O valor de ataque `123` foi preservado literalmente para testar o mapeamento; depois substitua-o por um valor real de jogo.
-
-Faça também um teste de sincronização repetida e confirme que não surgem Features duplicadas.
-
 
 ## Atividades nativas (0.3.0)
 
@@ -58,11 +54,6 @@ unidades depende do modelo de dados e das configurações de distância do siste
 A descrição da Feature usa seções simples para descrição, benefícios passivos e
 instruções de atividades, sem parágrafos HTML aninhados.
 
-Compatibilidade de escrita das Activities precisa ser confirmada no Foundry 14
-build 359 com D&D 5e 5.3.3. O módulo não possui runtime Foundry local para
-validar a criação e execução dentro do cliente.
-
-
 ## Integração remota (0.3.0 — fundação)
 
 O módulo agora oferece pareamento com o Supabase e mantém uma conexão de saída
@@ -76,8 +67,8 @@ expor o Foundry à internet.
 5. A conexão é considerada ativa quando a última comunicação ocorreu nos últimos
    45 segundos.
 
-O UUID de destino configurado para esta integração é
-`Actor.khbUpl3bQVdtB3Ms`. O pareamento armazena a instalação e a credencial
+A ficha de destino é a registrada na integração ou, na falta dela, a que vem no
+pacote do site. O pareamento armazena a instalação e a credencial
 secreta do módulo em configuração por usuário GM. A chave `service_role` nunca deve
 ser inserida no Foundry ou no navegador.
 
